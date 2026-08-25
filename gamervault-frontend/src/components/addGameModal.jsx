@@ -2,58 +2,6 @@
 import { useState, useContext, useEffect } from "react";
 import { AuthContext } from "../context/AuthContext";
 
-// Lista di giochi Mock con copertine pubbliche ad alta affidabilità (Unsplash)
-const MOCK_GAMES = [
-  {
-    id: 3328,
-    name: "The Witcher 3: Wild Hunt",
-    background_image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC9GOtUV78iTqqn1OuGK3KNc1z8hUxkFNr9BC6nwnjM57EuLj9adXYou0R&s=10",
-    genre: "Action RPG",
-    platform: "PC",
-  },
-  {
-    id: 58175,
-    name: "Elden Ring",
-    background_image:
-      "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/capsule_616x353.jpg?t=1784684281",
-    genre: "Action RPG",
-    platform: "PC",
-  },
-  {
-    id: 4200,
-    name: "Portal 2",
-    background_image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7HzaJ6KCNq0P53rQ83kQHGJfQZxLNhZ418cpuHpj6rg&s=10",
-    genre: "Puzzle",
-    platform: "PC",
-  },
-  {
-    id: 28,
-    name: "Red Dead Redemption 2",
-    background_image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRdb2u2h_zkpDI1XSCdE9KUP7Z7zxWc8OP-Mqq_y2KRg&s=10",
-    genre: "Action",
-    platform: "PlayStation",
-  },
-  {
-    id: 13537,
-    name: "Half-Life 2",
-    background_image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwZJk58W68yo-wVVnmAeAt0rxB8smFtBOVsz2scQaVig&s=10",
-    genre: "FPS",
-    platform: "PC",
-  },
-  {
-    id: 5286,
-    name: "God of War",
-    background_image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDF551Zxajw7ZP43icJbot8ddRmfe32pZLyQfG4xKNPQ&s=10",
-    genre: "Action",
-    platform: "PlayStation",
-  },
-];
-
 export default function AddGameModal({ onClose, onGameAdded }) {
   const { token } = useContext(AuthContext);
 
@@ -74,27 +22,49 @@ export default function AddGameModal({ onClose, onGameAdded }) {
   const [error, setError] = useState("");
   const [imgErrors, setImgErrors] = useState({});
 
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setSearchResults(MOCK_GAMES);
-      return;
+  // Funzione di supporto per recuperare i giochi dal DB locale MySQL
+  const fetchLocalGames = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/api/games", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data;
+    } catch (e) {
+      return [];
     }
+  };
 
+  useEffect(() => {
     const delayDebounceFn = setTimeout(async () => {
       setIsSearching(true);
       setError("");
 
       const apiKey = import.meta.env.VITE_RAWG_API_KEY;
 
-      if (!apiKey || apiKey === "inserisci_qui_la_tua_api_key_rawg") {
-        const filtered = MOCK_GAMES.filter((game) =>
-          game.name.toLowerCase().includes(searchQuery.toLowerCase()),
-        );
-        setSearchResults(filtered.length > 0 ? filtered : MOCK_GAMES);
+      // Se non c'è testo di ricerca oppure manca la chiave API di RAWG, usa i giochi del tuo Database SQL
+      if (
+        !searchQuery.trim() ||
+        !apiKey ||
+        apiKey === "inserisci_qui_la_tua_api_key_rawg"
+      ) {
+        const dbGames = await fetchLocalGames();
+        if (searchQuery.trim()) {
+          const filtered = dbGames.filter((g) =>
+            (g.title || g.name || "")
+              .toLowerCase()
+              .includes(searchQuery.toLowerCase()),
+          );
+          setSearchResults(filtered);
+        } else {
+          setSearchResults(dbGames);
+        }
         setIsSearching(false);
         return;
       }
 
+      // Ricerca via API RAWG esterna
       try {
         const response = await fetch(
           `https://api.rawg.io/api/games?key=${apiKey}&search=${encodeURIComponent(
@@ -105,14 +75,16 @@ export default function AddGameModal({ onClose, onGameAdded }) {
         if (!response.ok) throw new Error("Errore API");
         setSearchResults(data.results || []);
       } catch (err) {
-        setSearchResults(MOCK_GAMES);
+        // Fallback sul DB MySQL se l'API RAWG fallisce
+        const dbGames = await fetchLocalGames();
+        setSearchResults(dbGames);
       } finally {
         setIsSearching(false);
       }
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchQuery]);
+  }, [searchQuery, token]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
