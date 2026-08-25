@@ -30,16 +30,6 @@ L'applicazione si integra facoltativamente con l'API esterna di **RAWG** per cer
 
 ---
 
-## 📁 Struttura del Progetto
-
-```text
-├── client/           # App React (Frontend)
-├── server/           # Server Express & API (Backend)
-│   ├── config/       # Configurazione Database MySQL
-│   ├── routes/       # Rotte API (Auth, Library, Games)
-│   └── migrations/   # Script SQL per il database
-└── README.md
-
 ## 🕹️ Funzionamento dell'Applicazione
 
 Il flusso di utilizzo dell'applicazione è studiato per essere semplice e immediato:
@@ -58,3 +48,15 @@ Il flusso di utilizzo dell'applicazione è studiato per essere semplice e immedi
 
 4. **Gestione e Aggiornamento**:
    Ogni gioco nella libreria ha un proprio pannello di gestione. L'utente può aggiornare in qualsiasi momento le ore di gioco (ad esempio dopo una sessione su console), cambiare lo stato (da *In corso* a *Completato*), modificare le note personali o rimuovere definitivamente il titolo dalla propria lista.
+
+
+## 📁 Struttura del Progetto
+
+```text
+├── client/           # App React (Frontend)
+├── server/           # Server Express & API (Backend)
+│   ├── config/       # Configurazione Database MySQL
+│   ├── routes/       # Rotte API (Auth, Library, Games)
+│   └── migrations/   # Script SQL per il database
+└── README.md
+
