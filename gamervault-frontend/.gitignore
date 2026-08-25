@@ -1,0 +1,28 @@
+# Dipendenze Node.js
+node_modules/
+
+# Build di produzione (generata con npm run build)
+dist/
+dist-ssr/
+*.local
+
+# Variabili d'ambiente (CONTIENE LA CHIAVE API RAWG)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Cache e log di Vite / Editor
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.log
+
+# File del sistema operativo
+.DS_Store
+Thumbs.db

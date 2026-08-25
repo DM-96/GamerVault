@@ -1,0 +1,18 @@
+# Dipendenze Node.js (vengono riscaricate con npm install)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Variabili d'ambiente (CONTIENE PASSWORD E SECRET CHIAVI!)
+.env
+.env.local
+.env.*.local
+
+# File del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Log e file temporanei
+logs
+*.log
