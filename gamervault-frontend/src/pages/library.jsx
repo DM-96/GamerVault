@@ -16,11 +16,14 @@ export default function Library() {
   const fetchLibrary = async () => {
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:5000/api/library", {
-        headers: {
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/library`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      });
+      );
 
       const data = await response.json();
       if (!response.ok)
@@ -42,7 +45,7 @@ export default function Library() {
   const handleUpdateGame = async (gameId, updatedData) => {
     try {
       const response = await fetch(
-        `http://localhost:5000/api/library/${gameId}`,
+        `${import.meta.env.VITE_API_URL}/api/library/${gameId}`,
         {
           method: "PUT",
           headers: {
@@ -72,7 +75,7 @@ export default function Library() {
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/library/${gameId}`,
+        `${import.meta.env.VITE_API_URL}/api/library/${gameId}`,
         {
           method: "DELETE",
           headers: {

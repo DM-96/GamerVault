@@ -25,7 +25,7 @@ export default function AddGameModal({ onClose, onGameAdded }) {
   // Funzione di supporto per recuperare i giochi dal DB locale MySQL
   const fetchLocalGames = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/games", {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/games`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return [];
@@ -97,25 +97,29 @@ export default function AddGameModal({ onClose, onGameAdded }) {
     setError("");
 
     try {
-      const response = await fetch("http://localhost:5000/api/library", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/library`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            game_id: selectedGame.id || selectedGame.game_id,
+            title: selectedGame.name || selectedGame.title,
+            cover_url: selectedGame.background_image || selectedGame.cover_url,
+            genre:
+              selectedGame.genres?.[0]?.name || selectedGame.genre || "N/A",
+            status,
+            rating: Number(rating),
+            platform,
+            playtime_hours: Number(playtimeHours),
+            notes,
+            start_date: startDate || null,
+          }),
         },
-        body: JSON.stringify({
-          game_id: selectedGame.id || selectedGame.game_id,
-          title: selectedGame.name || selectedGame.title,
-          cover_url: selectedGame.background_image || selectedGame.cover_url,
-          genre: selectedGame.genres?.[0]?.name || selectedGame.genre || "N/A",
-          status,
-          rating: Number(rating),
-          platform,
-          playtime_hours: Number(playtimeHours),
-          notes,
-          start_date: startDate || null,
-        }),
-      });
+      );
 
       const data = await response.json();
 
