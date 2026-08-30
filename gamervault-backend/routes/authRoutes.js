@@ -41,9 +41,14 @@ router.post("/register", async (req, res) => {
       userId: result.insertId,
     });
   } catch (error) {
+    console.error("ERRORE REGISTER:", error);
+
     res
       .status(500)
-      .json({ message: "Errore del server durante la registrazione.", error });
+      .json({
+        message: "Errore del server durante la registrazione.",
+        error: error.message,
+      });
   }
 });
 
